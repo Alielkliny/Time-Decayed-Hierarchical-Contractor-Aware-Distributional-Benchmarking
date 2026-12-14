@@ -1,0 +1,76 @@
+{
+  "description": {
+    "question": "Can a time-decayed hierarchical contractor-aware distributional benchmarking framework (TD-HCB) reduce out-of-time probabilistic bid-price benchmarking error (CRPS in $/W DC and scale-invariant log-CRPS) and improve 90% cost-reasonableness screening envelopes on commercial solar EPC projects relative to stratified industry quantiles, spline regression, static Empirical-Bayes mixed-effects modeling, Quantile Regression Forests, and quantile gradient-boosted ensembles?",
+    "decision_served": "Pre-award bid-price reasonableness screening, heteroscedastic overbid anomaly triage, and closeout cost control for commercial and community solar EPC projects across repeat and cold-start contractors.",
+    "data": "Real completed non-residential commercial solar EPC project records (N = 7,042 clean completed projects installed 2015-01-02 through 2026-10-30, plus N = 1,599 active queued projects for prospective screening only) drawn from a public statewide distributed-generation solar registry. Every scored outcome is an observed completed project installed unit cost ($/W DC = project_cost / (1000 * nameplate_kW_DC)).",
+    "split": "Strict chronological out-of-time split by installation date sealed cryptographically via seal_parts.py before modeling: Development = 2015-2023 (N = 4,991 projects; internal chronological validation on 2022-2023, N = 1,183); Sealed Test Part 1 = 2024-2025 (N = 1,414 projects: 717 in 2024, 697 in 2025, 607 strictly applied and completed post-cutoff); Sealed Test Part 2 = Jan-May 2026 (N = 282); Sealed Test Part 3 = Jun-Oct 2026 (N = 355). Every market-context and contractor-volume covariate is strictly point-in-time causal (using only development installations completed strictly prior to each project's application date).",
+    "test_seeds": [42, 1042, 2042],
+    "notes": "All 9 benchmark families (TD-HCB + Practice_Benchmark + 7 external econometric/ML rivals) receive the exact same pre-award engineering, binary scope-flag, utility, geographic, equipment, temporal, and contractor covariates with zero post-award or dollar-incentive-cap leakage, and output full 9-quantile predictive unit-cost distributions Q = {0.05, 0.10, 0.20, 0.30, 0.50, 0.70, 0.80, 0.90, 0.95}. Projects are chronologically ordered by installation date; win_table.py uses the two-sided Harvey-Leybourne-Newbold Diebold-Mariano test with Holm family-wise adjustment across all 16 main comparisons at alpha/3 = 0.01667."
+  },
+  "proposed": "TD_HCB",
+  "practice": "Practice_Benchmark",
+  "rivals": [
+    "Practice_Benchmark",
+    "Ridge_Spline",
+    "Static_EB_LMM",
+    "Random_Forest",
+    "Quantile_GBR",
+    "LightGBM",
+    "XGBoost",
+    "CatBoost"
+  ],
+  "metrics": [
+    {
+      "name": "crps_usd_per_w",
+      "direction": "lower",
+      "role": "main",
+      "tolerance": null,
+      "score_definition": "Project-level strictly proper Continuous Ranked Probability Score in USD per Watt DC, computed as 2 times the mean pinball loss across the 9 predictive quantiles {0.05, 0.10, 0.20, 0.30, 0.50, 0.70, 0.80, 0.90, 0.95}, averaged across 3 random seeds per project."
+    },
+    {
+      "name": "crps_log",
+      "direction": "lower",
+      "role": "main",
+      "tolerance": null,
+      "score_definition": "Project-level scale-invariant proportional CRPS in natural-log unit cost, computed as 2 times the mean pinball loss on ln($/W DC) across the 9 predictive quantiles {0.05..0.95}, weighting proportional bid-screening fidelity equally across small commercial rooftops and multi-megawatt community solar farms."
+    },
+    {
+      "name": "winkler_90",
+      "direction": "lower",
+      "role": "secondary",
+      "tolerance": 0.05,
+      "score_definition": "Project-level strictly proper 90% nominal Winkler interval score in USD per Watt DC on [q05, q95]: (q95 - q05) + 20*max(q05 - y, 0) + 20*max(y - q95, 0)."
+    },
+    {
+      "name": "mae_usd_per_w",
+      "direction": "lower",
+      "role": "secondary",
+      "tolerance": 0.005,
+      "score_definition": "Project-level absolute unit installed cost error |y_i - q50_i| in USD per Watt DC of the median point benchmark."
+    },
+    {
+      "name": "log_ae",
+      "direction": "lower",
+      "role": "secondary",
+      "tolerance": 0.002,
+      "score_definition": "Project-level proportional absolute log error |ln(y_i) - ln(q50_i)| of the median point benchmark."
+    },
+    {
+      "name": "within_15pct",
+      "direction": "higher",
+      "role": "secondary",
+      "tolerance": 0.01,
+      "score_definition": "Binary indicator 1[|y_i - q50_i| / y_i <= 0.15] measuring the share of commercial EPC projects whose median benchmark lies within +/-15% of observed installed unit cost."
+    }
+  ],
+  "units": 1414,
+  "runs_per_method": null,
+  "dependence": "time_ordered",
+  "data_origin": "real",
+  "fitted_from": "",
+  "development_origin": "real",
+  "alpha": 0.05,
+  "test_parts": 3,
+  "horizon": 1,
+  "expected_effect": null
+}
